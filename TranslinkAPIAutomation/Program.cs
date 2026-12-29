@@ -6,6 +6,7 @@ using TransitRealtime;
 using System.IO;
 using System.Text;
 using TranslinkAPIAutomation.Client;
+using TranslinkAPIAutomation.Parser;
 
 namespace TranslinkAPIAutomation
 {
