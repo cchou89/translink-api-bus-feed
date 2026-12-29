@@ -16,10 +16,13 @@ namespace TranslinkAPIAutomation
             var apiKey = Environment.GetEnvironmentVariable("API_KEY");
          
             ApiClient client = new ApiClient(apiKey);
-            var feed = await client.getEntities();
-
+            var request = await client.getFetchRequest();
+            var feed = await client.getFeed(request);
+            
             var parser = new EntityParser(feed);
             
+         
+
             var vehicles = parser.getVehicles("99");
 
             Console.WriteLine();

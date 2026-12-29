@@ -31,7 +31,7 @@ namespace TranslinkAPIAutomation.Client
 
             if (request.StatusCode != System.Net.HttpStatusCode.OK)
             {
-                throw new HttpRequestException($"API returned Status Code {request.StatusCode}");
+                throw new HttpRequestException($"API returned Status Code: {request.StatusCode}");
             }
             return request;
         }
@@ -40,32 +40,9 @@ namespace TranslinkAPIAutomation.Client
         {
             var stream = await request.Content.ReadAsStreamAsync();
             var feed = Serializer.Deserialize<FeedMessage>(stream);
-            
-            if (feed.Header == null)
-                throw new HttpRequestException("Transit data is invalid: Missing Header");
-            else if (feed.Entities.Count == 0)
-                throw new HttpRequestException("There is no real-time information available");
 
             return feed;
         }
 
-        public async Task<List<FeedEntity>> getEntities()
-        {
-            HttpResponseMessage request;
-            FeedMessage feed;
-
-            try
-            {
-                request = await getFetchRequest();
-                feed = await getFeed(request);
-            }
-            catch (HttpRequestException e) 
-            {
-                Console.WriteLine(e.Message.ToString());
-                feed = new FeedMessage();
-            }
-
-            return feed.Entities;
-        }
     }
 }

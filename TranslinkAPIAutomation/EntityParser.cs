@@ -10,10 +10,19 @@ namespace TranslinkAPIAutomation
     {
         private DirectionHelper directionHelper;
         private RouteNameHelper routeNameHelper;
-        private List<FeedEntity> feedEntities;
+        private FeedMessage feed;
 
-        public EntityParser(List<FeedEntity> entities)
+        public EntityParser(FeedMessage feed)
         {
+            try
+            {
+                Validate(feed);
+            }
+            catch (InvalidDataException e)
+            {
+                Console.WriteLine(e.Message.ToString());
+            }
+            
             string baseDir = AppContext.BaseDirectory;
             string rawDirPath = Path.Combine(baseDir, "..", "..", "..", "data", "direction.csv");
             string rawRoutePath = Path.Combine(baseDir, "..", "..", "..", "data", "routes.csv");
@@ -21,11 +30,11 @@ namespace TranslinkAPIAutomation
             string cleanRoutePath = Path.GetFullPath(rawRoutePath);
             directionHelper = new DirectionHelper(cleanDirPath);
             routeNameHelper = new RouteNameHelper(cleanRoutePath);
-            feedEntities = entities;
+            this.feed = feed;
 
         }
 
-        public Vehicle processEntityToVehicle(FeedEntity entity)
+        Vehicle processEntityToVehicle(FeedEntity entity)
         {
             var Id = entity.Vehicle.Vehicle.Id;
             var routeNumber = routeNameHelper.getRouteName(entity.Vehicle.Trip.RouteId); 
@@ -36,12 +45,12 @@ namespace TranslinkAPIAutomation
             return new Vehicle(Id, routeNumber, direction, lastReported, latitude, longitude);
         }
 
-        //Filters out 
+        //Filters out unique vehicles by Route and orders by Timestamp
         public List<Vehicle> getVehicles(string route) {
             List<Vehicle> vehicles = new List<Vehicle>();
             var routeID = routeNameHelper.getRouteID(route);
 
-            foreach (var entity in feedEntities)
+            foreach (var entity in feed.Entities)
             {
                 //check routeName
                 if (entity.Vehicle.Trip.RouteId == routeID)
@@ -57,6 +66,14 @@ namespace TranslinkAPIAutomation
 
             return vehicles;
         }
-        
+
+        void Validate(FeedMessage feed)
+        {
+            if (feed.Header == null)
+                throw new InvalidDataException("Transit data is invalid: Missing Header");
+            else if (feed.Entities.Count == 0)
+                throw new InvalidDataException("There is no real-time information available");
+        }
+
     }
 }

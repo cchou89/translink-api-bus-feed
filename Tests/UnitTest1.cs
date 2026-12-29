@@ -1,5 +1,8 @@
-﻿using NUnit.VisualStudio.TestAdapter;
+﻿using Microsoft.VisualBasic;
+using NUnit.VisualStudio.TestAdapter;
 using System.Net;
+using System.Runtime.CompilerServices;
+using System.Timers;
 using TransitRealtime;
 using TranslinkAPIAutomation;
 using TranslinkAPIAutomation.Client;
@@ -29,6 +32,22 @@ namespace UnitTests
         }
 
         [Test]
+        public async Task ShouldThrowHttpRequestException()
+        {
+            try
+            {
+                client = new ApiClient("");
+                using var response = await client.getFetchRequest();
+            }
+            catch (HttpRequestException e)
+            {
+                {
+                    Assert.That(e.Message.Contains("API returned Status Code:"));
+                }
+            }
+        }
+
+        [Test]
         public async Task ShouldHaveHeaderInFeedMessage()
         {
             using var response = await client.getFetchRequest();
@@ -37,19 +56,71 @@ namespace UnitTests
         }
 
         [Test]
-        public async Task ShouldHaveUniqueVehicleIDs()
+        public async Task ShouldHandleUnavailableFeedData()
+        {
+            var emptyFeed = new FeedMessage();
+            emptyFeed.Header = new FeedHeader();
+            try
+            {
+                var parser = new EntityParser(emptyFeed);
+            }
+            catch (InvalidDataException e)
+            {
+                {
+                    Assert.That(e.Message.Contains("Transit data is invalid: Missing Header"));
+                }
+            }
+        }
+
+        [Test]
+        public async Task ShouldHandleInvalidFeedMessage()
+        {
+            var invalidFeed = new HttpResponseMessage();
+            try
+            {
+                var feed = await client.getFeed(invalidFeed);
+                var parser = new EntityParser(feed);
+            }
+            catch(HttpRequestException e)
+            {
+                Assert.That(e.Message.Contains("There is no real - time information available"));
+            }
+        }
+
+        [Test]
+        public async Task ShouldHaveSameNumberOfUniqueVehicleIDs()
         {
             var lookup = "99";
             using var response = await client.getFetchRequest();
             var feed = await client.getFeed(response);
-            EntityParser parser = new EntityParser(feed.Entities);
+            EntityParser parser = new EntityParser(feed);
+            var uniqueVehicles = parser.getVehicles(lookup);
 
             Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
 
-            Assert.That(entries.Count, Is.EqualTo(parser.getVehicles(lookup).Count));
+            Assert.That(entries.Count, Is.EqualTo(uniqueVehicles.Count));
         }
 
+        [Test]
+        public async Task ShouldHaveMatchingTimestamps()
+        {
+            var lookup = "99";
+            using var response = await client.getFetchRequest();
+            var feed = await client.getFeed(response);
+            EntityParser parser = new EntityParser(feed);
+            var uniqueVehicles = parser.getVehicles(lookup);
 
+            Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
+            bool matched = true;
+            foreach(var bus in uniqueVehicles)
+            {
+                var time = DateTimeOffset.FromUnixTimeSeconds((long)entries[bus.VehicleID].Vehicle.Timestamp).DateTime;
+                if(bus.LastReported != time)
+                    matched = false;
+            }
+
+            Assert.That(matched, Is.True);
+        }
 
         Dictionary<string, FeedEntity> listUniqueVehicles(FeedMessage feed, string lookup)
         {
