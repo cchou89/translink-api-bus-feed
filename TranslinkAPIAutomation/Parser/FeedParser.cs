@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NUnit.Framework.Constraints;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using TransitRealtime;
@@ -22,6 +23,7 @@ namespace TranslinkAPIAutomation.Parser
             catch (InvalidDataException e)
             {
                 Console.WriteLine(e.Message.ToString());
+                throw;
             }
             
             string baseDir = AppContext.BaseDirectory;
@@ -40,15 +42,10 @@ namespace TranslinkAPIAutomation.Parser
             var Id = entity.Vehicle.Vehicle.Id;
             var routeNumber = routeNameHelper.getRouteName(entity.Vehicle.Trip.RouteId); 
             var direction = directionHelper.getDirection(entity.Vehicle.Trip.RouteId, entity.Vehicle.Trip.DirectionId);
-            var lastReported = FeedTimeToDateTime(entity.Vehicle.Timestamp);
+            var lastReported = DateTimeOffset.FromUnixTimeSeconds((long)entity.Vehicle.Timestamp).DateTime;
             var latitude = entity.Vehicle.Position.Latitude;
             var longitude = entity.Vehicle.Position.Longitude;
             return new Vehicle(Id, routeNumber, direction, lastReported, latitude, longitude);
-        }
-
-        public DateTime FeedTimeToDateTime(ulong feedTime)
-        {
-            return DateTimeOffset.FromUnixTimeSeconds((long)feedTime).DateTime;
         }
 
         //Filters out unique vehicles by Route and orders by Timestamp

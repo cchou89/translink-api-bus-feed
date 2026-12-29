@@ -1,5 +1,6 @@
 ﻿using Microsoft.VisualBasic;
 using NUnit.VisualStudio.TestAdapter;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Timers;
@@ -29,6 +30,22 @@ namespace UnitTests
         {
             using var response = await client.getFetchRequest();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Translink API did not return a successful HTTP response");
+        }
+
+        [Test]
+        public async Task ShouldHandleMissingAPIKey()
+        {
+            try
+            {
+                client = new ApiClient(null);
+                using var response = await client.getFetchRequest();
+            }
+            catch (HttpRequestException e)
+            {
+                {
+                    Assert.That(e.Message.Contains("API_KEY is missing. Please set as environment variable."));
+                }
+            }
         }
 
         [Test]
@@ -67,7 +84,7 @@ namespace UnitTests
             catch (InvalidDataException e)
             {
                 {
-                    Assert.That(e.Message.Contains("Transit data is invalid: Missing Header"));
+                    Assert.That(e.Message.Contains("There is no real-time information available"));
                 }
             }
         }
@@ -75,15 +92,16 @@ namespace UnitTests
         [Test]
         public async Task ShouldHandleInvalidFeedMessage()
         {
-            var invalidFeed = new HttpResponseMessage();
+            var emptyFeed = new FeedMessage();
             try
             {
-                var feed = await client.getFeed(invalidFeed);
-                var parser = new FeedParser(feed);
+                var parser = new FeedParser(emptyFeed);
             }
-            catch(HttpRequestException e)
+            catch (InvalidDataException e)
             {
-                Assert.That(e.Message.Contains("There is no real - time information available"));
+                {
+                    Assert.That(e.Message.Contains("Transit data is invalid: Missing Header"));
+                }
             }
         }
 
@@ -157,7 +175,7 @@ namespace UnitTests
             }
 
             return entries;
-        }
+            }
 
     }
 }
