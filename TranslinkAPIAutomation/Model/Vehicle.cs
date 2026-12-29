@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using TransitRealtime;
 
-namespace TranslinkAPIAutomation
+namespace TranslinkAPIAutomation.Model
 {
     public class Vehicle
     {

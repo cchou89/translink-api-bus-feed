@@ -4,9 +4,9 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Timers;
 using TransitRealtime;
-using TranslinkAPIAutomation;
 using TranslinkAPIAutomation.Client;
 using TranslinkAPIAutomation.Helpers;
+using TranslinkAPIAutomation.Parser;
 
 
 namespace UnitTests
@@ -62,7 +62,7 @@ namespace UnitTests
             emptyFeed.Header = new FeedHeader();
             try
             {
-                var parser = new EntityParser(emptyFeed);
+                var parser = new FeedParser(emptyFeed);
             }
             catch (InvalidDataException e)
             {
@@ -79,7 +79,7 @@ namespace UnitTests
             try
             {
                 var feed = await client.getFeed(invalidFeed);
-                var parser = new EntityParser(feed);
+                var parser = new FeedParser(feed);
             }
             catch(HttpRequestException e)
             {
@@ -93,7 +93,7 @@ namespace UnitTests
             var lookup = "99";
             using var response = await client.getFetchRequest();
             var feed = await client.getFeed(response);
-            EntityParser parser = new EntityParser(feed);
+            FeedParser parser = new FeedParser(feed);
             var uniqueVehicles = parser.getVehicles(lookup);
 
             Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
@@ -107,7 +107,7 @@ namespace UnitTests
             var lookup = "99";
             using var response = await client.getFetchRequest();
             var feed = await client.getFeed(response);
-            EntityParser parser = new EntityParser(feed);
+            FeedParser parser = new FeedParser(feed);
             var uniqueVehicles = parser.getVehicles(lookup);
 
             Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);

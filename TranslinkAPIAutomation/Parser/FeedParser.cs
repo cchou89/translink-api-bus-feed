@@ -3,16 +3,17 @@ using System.Collections.Generic;
 using System.Text;
 using TransitRealtime;
 using TranslinkAPIAutomation.Helpers;
+using TranslinkAPIAutomation.Model;
 
-namespace TranslinkAPIAutomation
+namespace TranslinkAPIAutomation.Parser
 {
-    public class EntityParser
+    public class FeedParser
     {
         private DirectionHelper directionHelper;
         private RouteNameHelper routeNameHelper;
         private FeedMessage feed;
 
-        public EntityParser(FeedMessage feed)
+        public FeedParser(FeedMessage feed)
         {
             try
             {
@@ -39,10 +40,15 @@ namespace TranslinkAPIAutomation
             var Id = entity.Vehicle.Vehicle.Id;
             var routeNumber = routeNameHelper.getRouteName(entity.Vehicle.Trip.RouteId); 
             var direction = directionHelper.getDirection(entity.Vehicle.Trip.RouteId, entity.Vehicle.Trip.DirectionId);
-            var lastReported = DateTimeOffset.FromUnixTimeSeconds((long)entity.Vehicle.Timestamp).DateTime;
+            var lastReported = FeedTimeToDateTime(entity.Vehicle.Timestamp);
             var latitude = entity.Vehicle.Position.Latitude;
             var longitude = entity.Vehicle.Position.Longitude;
             return new Vehicle(Id, routeNumber, direction, lastReported, latitude, longitude);
+        }
+
+        public DateTime FeedTimeToDateTime(ulong feedTime)
+        {
+            return DateTimeOffset.FromUnixTimeSeconds((long)feedTime).DateTime;
         }
 
         //Filters out unique vehicles by Route and orders by Timestamp

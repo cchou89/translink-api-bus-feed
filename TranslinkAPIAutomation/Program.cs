@@ -19,9 +19,7 @@ namespace TranslinkAPIAutomation
             var request = await client.getFetchRequest();
             var feed = await client.getFeed(request);
             
-            var parser = new EntityParser(feed);
-            
-         
+            var parser = new FeedParser(feed); 
 
             var vehicles = parser.getVehicles("99");
 
