@@ -23,6 +23,7 @@ namespace TranslinkAPIAutomation.Parser
             catch (InvalidDataException e)
             {
                 Console.WriteLine(e.Message.ToString());
+                throw;
             }
             
             string baseDir = AppContext.BaseDirectory;
@@ -73,8 +74,6 @@ namespace TranslinkAPIAutomation.Parser
         {
             if (feed.Header == null)
                 throw new InvalidDataException("Transit data is invalid: Missing Header");
-            else if (feed.Entities.Count == 0)
-                throw new InvalidDataException("There is no real-time information available");
         }
 
     }

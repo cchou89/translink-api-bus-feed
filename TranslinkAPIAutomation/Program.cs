@@ -21,32 +21,29 @@ namespace TranslinkAPIAutomation
          
 
             ApiClient client = new ApiClient(apiKey);
-            
-            HttpResponseMessage request;
-            FeedMessage feed;
-            
+
             try
             {
-                request = await client.getFetchRequest();
-                feed = await client.getFeed(request);
+                var request = await client.getFetchRequest();
+                var feed = await client.getFeed(request);
+
+                var parser = new FeedParser(feed);
+
+                var vehicles = parser.getVehicles(targetVehicle);
+
+                Console.WriteLine();
+
+                foreach (var entity in vehicles)
+                {
+                    entity.printEntry();
+                }
+                Console.WriteLine();
+                Console.WriteLine($"{"Total:",-18}{vehicles.Count,28}");
             }
-            catch(HttpRequestException e)
+            catch (HttpRequestException e)
             {
                 Console.WriteLine(e.Message.ToString());
-                throw;
             }
-            var parser = new FeedParser(feed); 
-
-            var vehicles = parser.getVehicles(targetVehicle);
-
-            Console.WriteLine();
-
-            foreach (var entity in vehicles)
-            {
-                entity.printEntry();
-            }
-            Console.WriteLine();
-            Console.WriteLine($"{"Total:",-18}{vehicles.Count,28}");
         }
 
     }

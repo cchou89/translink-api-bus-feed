@@ -108,23 +108,6 @@ namespace UnitTests
         }
 
         [Test]
-        public async Task ShouldHandleUnavailableFeedData()
-        {
-            var emptyFeed = new FeedMessage();
-            emptyFeed.Header = new FeedHeader();
-            try
-            {
-                var parser = new FeedParser(emptyFeed);
-            }
-            catch (InvalidDataException e)
-            {
-                {
-                    Assert.That(e.Message.Contains("There is no real-time information available"));
-                }
-            }
-        }
-
-        [Test]
         public async Task ShouldHandleInvalidFeedMessage()
         {
             var emptyFeed = new FeedMessage();
