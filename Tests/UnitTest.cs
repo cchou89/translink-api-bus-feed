@@ -49,6 +49,49 @@ namespace UnitTests
         }
 
         [Test]
+        public async Task ShouldHaveHeaderInFeedMessage()
+        {
+            using var response = await client.getFetchRequest();
+            var feed = await client.getFeed(response);
+            Assert.That(feed.Header, Is.Not.Null);
+        }
+
+        [Test]
+        public async Task ShouldHaveSameNumberOfUniqueVehicleIDs()
+        {
+            var lookup = "99";
+            using var response = await client.getFetchRequest();
+            var feed = await client.getFeed(response);
+            FeedParser parser = new FeedParser(feed);
+            var uniqueVehicles = parser.getVehicles(lookup);
+
+            Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
+
+            Assert.That(entries.Count, Is.EqualTo(uniqueVehicles.Count));
+        }
+
+        [Test]
+        public async Task ShouldHaveMostRecentTimestamps()
+        {
+            var lookup = "99";
+            using var response = await client.getFetchRequest();
+            var feed = await client.getFeed(response);
+            FeedParser parser = new FeedParser(feed);
+            var uniqueVehicles = parser.getVehicles(lookup);
+
+            Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
+            bool matched = true;
+            foreach(var bus in uniqueVehicles)
+            {
+                var time = DateTimeOffset.FromUnixTimeSeconds((long)entries[bus.VehicleID].Vehicle.Timestamp).DateTime;
+                if(bus.LastReported != time)
+                    matched = false;
+            }
+
+            Assert.That(matched, Is.True);
+        }
+
+        [Test]
         public async Task ShouldThrowHttpRequestException()
         {
             try
@@ -62,14 +105,6 @@ namespace UnitTests
                     Assert.That(e.Message.Contains("API returned Status Code:"));
                 }
             }
-        }
-
-        [Test]
-        public async Task ShouldHaveHeaderInFeedMessage()
-        {
-            using var response = await client.getFetchRequest();
-            var feed = await client.getFeed(response);
-            Assert.That(feed.Header, Is.Not.Null);
         }
 
         [Test]
@@ -103,41 +138,6 @@ namespace UnitTests
                     Assert.That(e.Message.Contains("Transit data is invalid: Missing Header"));
                 }
             }
-        }
-
-        [Test]
-        public async Task ShouldHaveSameNumberOfUniqueVehicleIDs()
-        {
-            var lookup = "99";
-            using var response = await client.getFetchRequest();
-            var feed = await client.getFeed(response);
-            FeedParser parser = new FeedParser(feed);
-            var uniqueVehicles = parser.getVehicles(lookup);
-
-            Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
-
-            Assert.That(entries.Count, Is.EqualTo(uniqueVehicles.Count));
-        }
-
-        [Test]
-        public async Task ShouldHaveMatchingTimestamps()
-        {
-            var lookup = "99";
-            using var response = await client.getFetchRequest();
-            var feed = await client.getFeed(response);
-            FeedParser parser = new FeedParser(feed);
-            var uniqueVehicles = parser.getVehicles(lookup);
-
-            Dictionary<string, FeedEntity> entries = listUniqueVehicles(feed, lookup);
-            bool matched = true;
-            foreach(var bus in uniqueVehicles)
-            {
-                var time = DateTimeOffset.FromUnixTimeSeconds((long)entries[bus.VehicleID].Vehicle.Timestamp).DateTime;
-                if(bus.LastReported != time)
-                    matched = false;
-            }
-
-            Assert.That(matched, Is.True);
         }
 
         Dictionary<string, FeedEntity> listUniqueVehicles(FeedMessage feed, string lookup)

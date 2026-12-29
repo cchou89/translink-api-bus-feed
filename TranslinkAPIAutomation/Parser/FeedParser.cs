@@ -23,7 +23,6 @@ namespace TranslinkAPIAutomation.Parser
             catch (InvalidDataException e)
             {
                 Console.WriteLine(e.Message.ToString());
-                throw;
             }
             
             string baseDir = AppContext.BaseDirectory;
