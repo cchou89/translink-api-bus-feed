@@ -22,13 +22,14 @@ namespace TranslinkAPIAutomation
             
             var vehicles = parser.getVehicles("99");
 
-            Console.WriteLine($"{ "Total:",-18}{vehicles.Count,28}");
             Console.WriteLine();
 
             foreach (var entity in vehicles)
             {
                 entity.printEntry();
             }
+            Console.WriteLine();
+            Console.WriteLine($"{"Total:",-18}{vehicles.Count,28}");
         }
 
     }
