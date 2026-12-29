@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TranslinkAPIAutomation": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "API_KEY": ""
+      }
+    }
+  }
+}

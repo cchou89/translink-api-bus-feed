@@ -1,0 +1,35 @@
+﻿using ProtoBuf;
+using System.Linq;
+using System.Net;
+using TransitRealtime;
+
+using System.IO;
+using System.Text;
+using TranslinkAPIAutomation.Client;
+
+namespace TranslinkAPIAutomation
+{
+    public class Program
+    {
+        public static async Task Main(string[] args)
+        {
+            var apiKey = Environment.GetEnvironmentVariable("API_KEY");
+         
+            ApiClient client = new ApiClient(apiKey);
+            var feed = await client.getEntities();
+
+            var parser = new EntityParser(feed);
+            
+            var vehicles = parser.getVehicles("99");
+
+            Console.WriteLine($"{ "Total:",-18}{vehicles.Count,28}");
+            Console.WriteLine();
+
+            foreach (var entity in vehicles)
+            {
+                entity.printEntry();
+            }
+        }
+
+    }
+}
