@@ -14,6 +14,7 @@ namespace TranslinkAPIAutomation
     {
         public static async Task Main(string[] args)
         {
+            var targetVehicle = args[0];
             var apiKey = Environment.GetEnvironmentVariable("API_KEY");
          
             ApiClient client = new ApiClient(apiKey);
@@ -22,7 +23,7 @@ namespace TranslinkAPIAutomation
             
             var parser = new FeedParser(feed); 
 
-            var vehicles = parser.getVehicles("99");
+            var vehicles = parser.getVehicles(targetVehicle);
 
             Console.WriteLine();
 
