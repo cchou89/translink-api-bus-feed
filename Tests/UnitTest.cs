@@ -28,6 +28,7 @@ namespace UnitTests
         [Test]
         public async Task ShouldReturnSuccessfulStatusCode()
         {
+            Console.WriteLine("App should return a successful status code:");
             using var response = await client.getFetchRequest();
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "Translink API did not return a successful HTTP response");
         }
@@ -121,6 +122,17 @@ namespace UnitTests
                     Assert.That(e.Message.Contains("Transit data is invalid: Missing Header"));
                 }
             }
+        }
+
+        [Test]
+        public async Task ShouldHandleInvalidRouteName()
+        {
+            var lookup = "INVALID";
+            using var response = await client.getFetchRequest();
+            var feed = await client.getFeed(response);
+            FeedParser parser = new FeedParser(feed);
+            var uniqueVehicles = parser.getVehicles(lookup);
+            Assert.That(uniqueVehicles.Count, Is.EqualTo(0));
         }
 
         Dictionary<string, FeedEntity> listUniqueVehicles(FeedMessage feed, string lookup)

@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework.Constraints;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 using TransitRealtime;
 using TranslinkAPIAutomation.Helpers;
@@ -50,22 +51,30 @@ namespace TranslinkAPIAutomation.Parser
 
         //Filters out unique vehicles by Route and orders by Timestamp
         public List<Vehicle> getVehicles(string route) {
+            
             List<Vehicle> vehicles = new List<Vehicle>();
-            var routeID = routeNameHelper.getRouteID(route);
-
-            foreach (var entity in feed.Entities)
+            try
             {
-                //check routeName
-                if (entity.Vehicle.Trip.RouteId == routeID)
-                {
-                    vehicles.Add(processEntityToVehicle(entity));
-                }
-            }
+                var routeID = routeNameHelper.getRouteID(route);
 
-            vehicles = vehicles
-                .OrderBy(entry => entry.LastReported)
-                .DistinctBy( entry => entry.VehicleID )
-                .ToList();
+                foreach (var entity in feed.Entities)
+                {
+                    //check routeName
+                    if (entity.Vehicle.Trip.RouteId == routeID)
+                    {
+                        vehicles.Add(processEntityToVehicle(entity));
+                    }
+                }
+
+                vehicles = vehicles
+                    .OrderBy(entry => entry.LastReported)
+                    .DistinctBy(entry => entry.VehicleID)
+                    .ToList();
+            }
+            catch (ArgumentException e)
+            {
+                Console.WriteLine(e.Message.ToString());
+            }
 
             return vehicles;
         }

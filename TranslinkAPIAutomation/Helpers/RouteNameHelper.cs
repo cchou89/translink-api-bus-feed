@@ -38,12 +38,26 @@ namespace TranslinkAPIAutomation.Helpers
 
         public string getRouteName(string id)
         {
-            return _routeNames[id];
+            if (_routeNames.ContainsKey(id))
+            {
+                return _routeNames[id];
+            }
+            else
+            {
+                throw new ArgumentException($"Route ID '{id}' not found in the route names dictionary.");
+            }
         }
 
         public string getRouteID(string name)
         {
-            return _routeIds[name];
+            if(_routeIds.ContainsKey(name))
+            {
+                return _routeIds[name];
+            }
+            else
+            {
+                throw new ArgumentException($"Route name '{name}' not found.");
+            }
         }
     }
 }
